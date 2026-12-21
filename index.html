@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
   <title>Monitoring SPKRT 1613</title>
-  <link rel="stylesheet" href="./style.css?v=1" />
+  <link rel="stylesheet" href="./style.css?v=5" />
 </head>
 <body>
   <div id="toast" class="toast hidden"></div>
@@ -26,11 +26,11 @@
           <p>BPS Kabupaten Musi Rawas Utara</p>
         </div>
       </div>
-      <form onsubmit="event.preventDefault(); doLogin();">
-        <label>Email Petugas <span class="req">*</span></label>
-        <input id="loginEmail" type="email" autocomplete="username" placeholder="nama@gmail.com" required />
-        <label>Password <span class="req">*</span></label>
-        <input id="loginPass" type="password" autocomplete="current-password" placeholder="Masukkan password" required />
+      <form id="loginForm" novalidate>
+        <label for="loginEmail">Email Petugas <span class="req">*</span></label>
+        <input id="loginEmail" name="email" type="email" autocomplete="username" placeholder="nama@gmail.com" required />
+        <label for="loginPass">Password <span class="req">*</span></label>
+        <input id="loginPass" name="password" type="password" autocomplete="current-password" placeholder="Masukkan password" required />
         <button class="btn" id="btnLogin" type="submit">Masuk Aplikasi</button>
       </form>
       <div id="loginErr" class="err"></div>
@@ -141,7 +141,7 @@
                 <p class="card-sub">Daftar pengawas lapangan beserta petugas binaan</p>
               </div>
               <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-                <span class="badge" id="admBadgeHierarchy">0 PML · 0 PPL</span>
+                <span class="badge" id="admBadgeHierarchy">0 PML</span>
                 <div class="search-input-wrap" style="width:220px;">
                   <input id="searchPml" type="text" placeholder="Cari PML/PPL..." oninput="renderAdminHierarchy()" />
                 </div>
@@ -176,25 +176,11 @@
             <div class="card-head">
               <div>
                 <h2>Tabel Perbandingan Profile Sampel</h2>
-                <p class="card-sub">Sel kuning menandakan berbeda dari mayoritas/rata-rata</p>
+                <p class="card-sub">Ringkasan indikator per RT</p>
               </div>
-              <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-                <button type="button" class="btn btn-outline btn-sm" id="btnToggleDiffOnly" onclick="toggleDiffOnlyCompare()">Hanya Baris Beda</button>
-                <span class="badge badge-ok" id="admBadgeCompareRt">0 RT</span>
-              </div>
+              <span class="badge badge-ok" id="admBadgeCompareRt">0 RT</span>
             </div>
             <div class="table-wrap" id="admCompareTableWrap"></div>
-          </div>
-
-          <div class="card">
-            <div class="card-head">
-              <div>
-                <h2>Perbandingan Komoditas BL/BLp/S &amp; HR/HRp/LK</h2>
-                <p class="card-sub">Realisasi probing komoditas antar RT</p>
-              </div>
-              <span class="badge" id="admBadgeCommodityRt">0 RT</span>
-            </div>
-            <div class="table-wrap" id="admCommodityCompareWrap"></div>
           </div>
         </section>
 
@@ -214,9 +200,10 @@
               </div>
             </div>
             <div class="filter-chips" id="admLogChips">
-              <button type="button" class="chip-btn active" data-status="all" onclick="setAdminLogStatus('all')">Semua (0)</button>
-              <button type="button" class="chip-btn" data-status="lebih awal" onclick="setAdminLogStatus('lebih awal')">Lebih Awal (0)</button>
-              <button type="button" class="chip-btn" data-status="tepat waktu" onclick="setAdminLogStatus('tepat waktu')">Tepat Waktu (0)</button>
+              <button type="button" class="chip-btn active" data-status="all" onclick="setAdminLogStatus('all')">Semua</button>
+              <button type="button" class="chip-btn" data-status="lebih awal" onclick="setAdminLogStatus('lebih awal')">Lebih Awal</button>
+              <button type="button" class="chip-btn" data-status="tepat waktu" onclick="setAdminLogStatus('tepat waktu')">Tepat Waktu</button>
+              <button type="button" class="chip-btn" data-status="terlambat" onclick="setAdminLogStatus('terlambat')">Terlambat</button>
             </div>
             <div class="table-wrap">
               <table>
@@ -274,11 +261,7 @@
             <button class="btn" id="btnSavePmlKj" type="submit">Simpan Kunjungan Pengawasan</button>
           </form>
           <div id="pmlRiwayatCard" class="card hidden">
-            <div class="subtabs subtabs-3" style="margin-bottom:10px;">
-              <button type="button" class="subtab active" id="fltAll" onclick="setRiwayatFilter('all')">Semua</button>
-              <button type="button" class="subtab" id="fltPml" onclick="setRiwayatFilter('pml')">Kunjungan PML</button>
-              <button type="button" class="subtab" id="fltPpl" onclick="setRiwayatFilter('ppl')">Kunjungan PPL</button>
-            </div>
+            <h2>Riwayat Pengawasan</h2>
             <div id="pmlRiwayatCards"></div>
           </div>
         </section>
@@ -351,28 +334,12 @@
                 <button type="button" class="subtab" id="pmenuBl" onclick="switchProfilMenu('bl')">BL/BLp/S</button>
                 <button type="button" class="subtab" id="pmenuHr" onclick="switchProfilMenu('hr')">HR/HRp/LK</button>
               </div>
-              <div class="meta-dates">
-                <span class="badge badge-ok" id="lblEditProfile">Profile: -</span>
-                <span class="badge" id="lblEditBl">BL/BLp/S: -</span>
-                <span class="badge badge-warn" id="lblEditHr">HR/HRp/LK: -</span>
-              </div>
             </div>
 
             <form id="panelProfile" class="card" onsubmit="event.preventDefault(); saveProfileMenu();">
               <label>Nama Kepala Rumah Tangga <span class="req">*</span></label><input id="pfNamaKrt" type="text" required />
-              <label>SLS / Alamat</label><input id="pfSls" type="text" />
-              <label>NKS (Opsional)</label><input id="pfNks" type="text" />
               <div class="section-title">Anggota Rumah Tangga (Blok IV)</div>
               <div class="group-card" id="stepperGroup"></div>
-              <div class="section-title">Aset &amp; Karakteristik</div>
-              <div class="group-card">
-                <div class="switch-row"><span>Ada yang bekerja</span><label class="switch"><input id="pfBekerja" type="checkbox"><span class="slider"></span></label></div>
-                <div class="switch-row"><span>Mobil</span><label class="switch"><input id="pfMobil" type="checkbox"><span class="slider"></span></label></div>
-                <div class="switch-row"><span>Sepeda motor</span><label class="switch"><input id="pfMotor" type="checkbox"><span class="slider"></span></label></div>
-                <div class="switch-row"><span>AC</span><label class="switch"><input id="pfAc" type="checkbox"><span class="slider"></span></label></div>
-                <div class="switch-row"><span>Internet</span><label class="switch"><input id="pfInternet" type="checkbox"><span class="slider"></span></label></div>
-                <div class="switch-row"><span>Belanja online</span><label class="switch"><input id="pfBelanja" type="checkbox"><span class="slider"></span></label></div>
-              </div>
               <button class="btn" id="btnSaveProfile" type="submit">Simpan Profile</button>
             </form>
 
@@ -395,11 +362,11 @@
     <nav id="bottomNav" class="bottom-nav"></nav>
   </div>
 
-  <script src="./config.js?v=1"></script>
-  <script src="./api.js?v=1"></script>
-  <script src="./js-core.js?v=1"></script>
-  <script src="./js-field.js?v=1"></script>
-  <script src="./js-profil.js?v=1"></script>
-  <script src="./js-admin.js?v=1"></script>
+  <script src="./config.js?v=5"></script>
+  <script src="./api.js?v=5"></script>
+  <script src="./js-core.js?v=5"></script>
+  <script src="./js-field.js?v=5"></script>
+  <script src="./js-profil.js?v=5"></script>
+  <script src="./js-admin.js?v=5"></script>
 </body>
 </html>
