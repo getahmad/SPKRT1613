@@ -11,9 +11,7 @@ let appData = {
 };
 
 let fotoBase64 = '';
-let pmlFotoBase64 = '';
 let activeTab = 'beranda';
-let riwayatFilter = 'all';
 
 function $(id) { return document.getElementById(id); }
 function norm(v) { return String(v || '').trim().toLowerCase(); }
@@ -246,7 +244,7 @@ function renderMain() {
       <div class="card">
         <div class="card-head"><div><h2>Daftar Sampel</h2><div class="card-sub">Ringkasan wilayah aktif</div></div></div>
         ${(appData.sampel || []).slice(0, 30).map(x => `
-          <div class="sample-row-card" style="cursor:default;">
+          <div class="sample-row-card">
             <div class="sample-top"><span class="sample-id">${x['ID Sampel'] || '-'}</span><span class="badge">${x['Periode'] || 'TW I'}</span></div>
             <div class="sample-name">${x['Nama Rumah Tangga'] || '-'}</div>
             <div class="sample-meta">${x['Nama SLS'] || ''} • ${x['Desa / Kelurahan / Nagari'] || ''}</div>
@@ -304,7 +302,7 @@ function renderMain() {
       <div class="card">
         <div class="card-head"><div><h2>Riwayat Kunjungan</h2><div class="card-sub">${(appData.kunjungan || []).length} catatan</div></div></div>
         ${(appData.kunjungan || []).slice(0, 25).map(k => `
-          <div class="sample-row-card" style="cursor:default;">
+          <div class="sample-row-card">
             <div class="sample-top"><span class="sample-id">${k['ID Sampel'] || '-'}</span><span class="badge badge-ok">${k['Status Jadwal'] || ''}</span></div>
             <div class="sample-name">${k['Nama Petugas'] || '-'} — ${k['Kerjaan'] || ''}</div>
             <div class="sample-meta">${k['Timestamp'] || ''} ${k['Link Foto'] ? `• <a href="${k['Link Foto']}" target="_blank">Foto</a>` : ''}</div>
