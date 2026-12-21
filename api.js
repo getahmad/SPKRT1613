@@ -1,12 +1,12 @@
-const SpkrtApi = {
+window.SpkrtApi = {
   async request(action, payload = {}) {
-    const url = (window.SPKRT_CONFIG && SPKRT_CONFIG.API_URL || '').trim();
+    const url = (window.SPKRT_CONFIG && window.SPKRT_CONFIG.API_URL || '').trim();
     if (!url || url.includes('GANTI_DENGAN_DEPLOYMENT_ID')) {
-      throw new Error('API_URL di config.js belum diisi.');
+      throw new Error('API_URL di config.js belum diisi dengan URL /exec Apps Script.');
     }
 
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 25000);
+    const timer = setTimeout(() => controller.abort(), 30000);
 
     try {
       const res = await fetch(url, {
@@ -16,7 +16,7 @@ const SpkrtApi = {
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify({
           action,
-          apiKey: (window.SPKRT_CONFIG && SPKRT_CONFIG.API_KEY) || '',
+          apiKey: (window.SPKRT_CONFIG && window.SPKRT_CONFIG.API_KEY) || '',
           ...payload
         }),
         signal: controller.signal
@@ -27,7 +27,7 @@ const SpkrtApi = {
       try {
         json = JSON.parse(text);
       } catch (e) {
-        throw new Error('Respons server bukan JSON valid (cek izin akses Web App: Anyone).');
+        throw new Error('Respons server bukan JSON valid (pastikan Web App diset "Who has access: Anyone").');
       }
 
       if (!res.ok || (json && json.ok === false)) {
@@ -36,16 +36,17 @@ const SpkrtApi = {
       return json;
     } catch (err) {
       if (err && err.name === 'AbortError') {
-        throw new Error('Koneksi ke server timeout.');
+        throw new Error('Koneksi ke server timeout (30 detik).');
       }
       if (err instanceof TypeError) {
-        throw new Error('Gagal resolve/terhubung ke Apps Script (cek DNS/jaringan/blokir script.googleusercontent.com).');
+        throw new Error('Gagal terhubung ke Apps Script (cek jaringan/DNS script.googleusercontent.com atau URL /exec).');
       }
       throw err;
     } finally {
       clearTimeout(timer);
     }
   },
+
   login(email, password) {
     return this.request('loginUser', { email, password });
   },
