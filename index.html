@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <title>Monitoring SPKRT 1613</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div id="loadingOverlay" class="loading-overlay hidden">
+    <div class="loading-box">
+      <div class="spinner"></div>
+      <div id="loadingText" class="loading-text">Memuat data...</div>
+    </div>
+  </div>
+
+  <div id="loginView" class="login-wrap">
+    <div class="login-card">
+      <div class="brand">
+        <div class="brand-dot">1613</div>
+        <div class="brand-text">
+          <h1>Monitoring SPKRT 1613</h1>
+          <p>Login petugas PPL, PML, & Admin</p>
+        </div>
+      </div>
+
+      <form id="loginForm" onsubmit="handleLoginSubmit(event)">
+        <label for="loginEmail">Email <span class="req">*</span></label>
+        <input id="loginEmail" type="email" autocomplete="username" required placeholder="nama@bps.go.id" />
+
+        <label for="loginPassword">Password <span class="req">*</span></label>
+        <input id="loginPassword" type="password" autocomplete="current-password" required placeholder="••••••••" />
+
+        <button id="btnLogin" class="btn" type="submit">Masuk</button>
+        <div id="loginErr" class="err hidden"></div>
+      </form>
+    </div>
+  </div>
+
+  <div id="appShell" class="app-shell hidden">
+    <aside id="sidebar" class="sidebar">
+      <div>
+        <div class="sidebar-top">
+          <div class="brand">
+            <div class="brand-dot">1613</div>
+            <div class="brand-text">
+              <h1>SPKRT 1613</h1>
+              <p>Admin Panel</p>
+            </div>
+          </div>
+        </div>
+        <div id="sidebarNav" class="nav-list"></div>
+      </div>
+      <div class="sidebar-footer">
+        <div class="period-card">
+          <div class="period-label">Periode Aktif</div>
+          <div class="period-value">Triwulan I 2027</div>
+          <div class="period-sub">GitHub Pages + Apps Script</div>
+        </div>
+      </div>
+    </aside>
+
+    <div class="main">
+      <header class="topbar">
+        <div>
+          <div id="topbarTitle" class="topbar-title">Monitoring SPKRT 1613</div>
+          <div id="topbarSub" class="topbar-sub">Siap digunakan</div>
+        </div>
+        <div>
+          <div class="admin-user-chip">
+            <div id="userAvatar" class="admin-user-avatar">AD</div>
+            <div>
+              <div id="userName" class="admin-user-name">-</div>
+              <div id="userRole" class="admin-user-role">-</div>
+            </div>
+          </div>
+          <button class="btn btn-outline btn-sm" type="button" onclick="refreshData(true)">Refresh</button>
+          <button class="btn btn-danger-soft btn-sm" type="button" onclick="logout()">Keluar</button>
+        </div>
+      </header>
+
+      <main id="mainContent" class="content">
+        <div class="card">
+          <h2>Menunggu skrip aplikasi</h2>
+          <p class="card-sub">Hubungkan <code>app.js</code> (hasil konversi JsCore, JsField, JsProfil, dan JsAdmin ke <code>SpkrtApi</code>).</p>
+        </div>
+      </main>
+    </div>
+
+    <nav id="bottomNav" class="bottom-nav hidden"></nav>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="./config.js"></script>
+  <script src="./api.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
