@@ -1,7 +1,7 @@
 window.SpkrtApi = {
   async request(action, payload = {}) {
     const url = (window.SPKRT_CONFIG && window.SPKRT_CONFIG.API_URL || '').trim();
-    if (!url || url.includes('GANTI_DENGAN_DEPLOYMENT_ID')) {
+    if (!url || url.includes('AKfycbyzHTHow_RhlsuXn53Fpnxr6vwzA8w-zzHq_DFcQeCTa-0t6vNAdKbMlZ3WTEDC4S3i')) {
       throw new Error('API_URL di config.js belum diisi dengan URL /exec Apps Script.');
     }
 
