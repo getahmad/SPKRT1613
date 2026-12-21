@@ -124,6 +124,15 @@ function resolveSavedStatus(maps, kode, item) {
   return 'Tidak Ada';
 }
 
+function applyRoleBodyClass() {
+  if (!currentUser) { document.body.className = ''; return; }
+  const role = String(currentUser.role || '').toUpperCase();
+  const isAdminDesktop = role === 'ADMIN' && window.innerWidth >= 900;
+  document.body.classList.toggle('role-admin', isAdminDesktop);
+  document.body.classList.toggle('role-mobile', !isAdminDesktop);
+  document.body.classList.toggle('readonly-editor', isReadOnlyEditor);
+}
+
 async function doLogin() {
   const email = (document.getElementById('loginEmail').value || '').trim();
   const pass = (document.getElementById('loginPass').value || '').trim();
@@ -153,6 +162,7 @@ function doLogout() {
   localStorage.removeItem(STORAGE_KEYS.USER);
   localStorage.setItem(STORAGE_KEYS.LOGGED_IN, '0');
   currentUser = null;
+  isReadOnlyEditor = false;
   document.body.className = '';
   document.getElementById('appView').classList.add('hidden');
   document.getElementById('loginView').classList.remove('hidden');
@@ -169,9 +179,9 @@ function setEditorReadOnly(ro) {
 function enterApp() {
   document.getElementById('loginView').classList.add('hidden');
   document.getElementById('appView').classList.remove('hidden');
-  const role = String(currentUser.role || '').toUpperCase();
-  document.body.className = role === 'ADMIN' ? 'role-admin' : 'role-mobile';
+  applyRoleBodyClass();
 
+  const role = String(currentUser.role || '').toUpperCase();
   const topName = document.getElementById('topName');
   const topMeta = document.getElementById('topMeta');
   if (role === 'ADMIN') {
@@ -258,11 +268,7 @@ function computeSampleSummary(idSampel, profilObj) {
   const hrDate = hrLatest.length ? formatShortDate(hrLatest[0]['Timestamp']) : (m.hrDate || '-');
   const latestProfil = profilObj || getLatestProfilRow(id);
   const profileTs = (latestProfil && latestProfil['Timestamp']) ? formatShortDate(latestProfil['Timestamp']) : (m.profileDate || '-');
-  return {
-    profileTs,
-    blText: blLatest.length ? `${blAda}/${blLatest.length} ada • ${blDate}` : '-',
-    hrText: hrLatest.length ? `${hrAda}/${hrLatest.length} ada • ${hrDate}` : '-'
-  };
+  return { profileTs, blText: blLatest.length ? `${blAda}/${blLatest.length} ada • ${blDate}` : '-', hrText: hrLatest.length ? `${hrAda}/${hrLatest.length} ada • ${hrDate}` : '-' };
 }
 function renderJadwalAktifHtml() {
   const aktifList = (appData.jadwal || []).filter(j => norm(j['Tampilkan']) === 'iya');
@@ -282,9 +288,7 @@ function renderSampleCardHtml(s, readOnlyBadge) {
   const id = String(s['ID Sampel'] || '');
   const latest = getLatestProfilRow(id);
   const sum = computeSampleSummary(id, latest);
-  const badgeHtml = readOnlyBadge
-    ? `<span class="badge badge-warn">Lihat Saja</span>`
-    : `<span class="badge ${latest ? 'badge-ok' : 'badge-warn'}">${latest ? 'Ada Data' : 'Baru'}</span>`;
+  const badgeHtml = readOnlyBadge ? `<span class="badge badge-warn">Lihat Saja</span>` : `<span class="badge ${latest ? 'badge-ok' : 'badge-warn'}">${latest ? 'Ada Data' : 'Baru'}</span>`;
   const clickFn = readOnlyBadge ? `openSampleProfileReadOnly('${id}')` : `openSampleProfile('${id}')`;
   return `
     <div class="sample-row-card" onclick="${clickFn}">
@@ -298,6 +302,13 @@ function renderSampleCardHtml(s, readOnlyBadge) {
       </div>
     </div>`;
 }
+
+window.addEventListener('resize', () => {
+  applyRoleBodyClass();
+  if (typeof dtInstances !== 'undefined') {
+    Object.values(dtInstances).forEach(dt => { if (dt && dt.columns && dt.columns.adjust) dt.columns.adjust(); });
+  }
+});
 
 function startApp() {
   if (typeof initSteppers === 'function') initSteppers();
